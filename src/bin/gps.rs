@@ -14,13 +14,13 @@ pub async fn task(mut uart: Uart<'static, Async>) {
                     parse_gsv(s);
                     println!("RAW: {}", s);          
                     if let Some(fix) = parse_rmc(s) {
+                        *GPS.lock().await = fix.clone();
                         if fix.valid {
                             println!("FIX {:02}:{:02}:{:02} UTC  lat {:.5}  lon {:.5}",
                                 fix.utc_h, fix.utc_m, fix.utc_s, fix.lat, fix.lon);
                             println!("Maidenhead: {}", maidenhead(fix));
                         } else {
-                            println!("no fix yet, UTC {:02}:{:02}:{:02}",
-                                fix.utc_h, fix.utc_m, fix.utc_s);
+                            //println!("no fix yet, UTC {:02}:{:02}:{:02}", fix.utc_h, fix.utc_m, fix.utc_s);
                         }
                         
                     }
@@ -43,7 +43,7 @@ fn parse_gsv(s: &str) -> Option<()> {
     if _msg_num != "1" { return None; }
     let _num_sv = f.next()?;
     //let sv_no: u8 = sv_no_str.parse().unwrap();
-    println!("Number of satellites: {}", _num_sv);
+    //println!("Number of satellites: {}", _num_sv);
     Some(())
 }
 
